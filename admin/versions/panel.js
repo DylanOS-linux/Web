@@ -28,6 +28,7 @@
     sourceforgeProject: null,
     sourceforgeDownloadBase: null,
     sourceforgeFileManagerUrl: null,
+    dwsDownloadBase: null,
     session: null,
     isAdmin: false,
     releases: [],
@@ -76,6 +77,12 @@
 
   function downloadUrl(row) {
     if (!row || !row.file_path) return null;
+    var migrated = typeof DylanDws !== 'undefined' && DylanDws.migrated(row.file_path);
+    if (row.storage_provider === 'dws' || migrated) {
+      return typeof DylanDws !== 'undefined'
+        ? DylanDws.downloadUrl(row.file_path, state.dwsDownloadBase)
+        : null;
+    }
     var path = row.file_path.split('/').map(encodeURIComponent).join('/');
     if (row.storage_provider === 'sourceforge') {
       return state.sourceforgeDownloadBase ? state.sourceforgeDownloadBase + '/' + path + '/download' : null;
@@ -103,6 +110,7 @@
   function initSupabase(cfg) {
     state.bucket = cfg.bucket || state.bucket;
     state.r2PublicBase = cfg.r2_public_base || null;
+    state.dwsDownloadBase = cfg.dws_download_base || null;
     state.sourceforgeProject = cfg.sourceforge_project || null;
     state.sourceforgeDownloadBase = cfg.sourceforge_download_base || null;
     state.sourceforgeFileManagerUrl = cfg.sourceforge_file_manager_url || null;
@@ -219,7 +227,9 @@
   function refreshList() {
     return state.supabase.from('releases').select('*').order('created_at', { ascending: false }).then(function (res) {
       if (res.error) { alertBox('error', 'No se pudieron cargar las versiones: ' + res.error.message); return; }
-      state.releases = res.data || [];
+      state.releases = (res.data || []).map(function (row) {
+        return typeof DylanDws !== 'undefined' ? DylanDws.normalize(row) : row;
+      });
       renderTable();
     });
   }
@@ -336,7 +346,8 @@
   }
 
   function checkFile(row) {
-    if (row.storage_provider === 'sourceforge') {
+    var migrated = typeof DylanDws !== 'undefined' && DylanDws.migrated(row.file_path);
+    if (row.storage_provider === 'sourceforge' && !migrated) {
       return storageApi({ action: 'verify', path: row.file_path, expectedSize: Number(row.file_size) }).catch(function (err) {
         return { ok: false, status: err.message };
       });

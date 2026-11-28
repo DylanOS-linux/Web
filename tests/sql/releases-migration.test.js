@@ -22,6 +22,19 @@ test('sourceforge provider migration preserves legacy providers', () => {
   assert.doesNotMatch(sourceforge, /delete\s+from\s+public\.releases/i);
 });
 
+test('DWS migration adds the provider and points the published ISO at the DWS file', () => {
+  const dws = readFileSync(
+    join(__dirname, '../../supabase/migrations/20261128000100_dws_storage.sql'),
+    'utf8'
+  );
+  assert.match(dws, /storage_provider\s+in\s*\(\s*'supabase'\s*,\s*'r2'\s*,\s*'sourceforge'\s*,\s*'dws'\s*\)/i);
+  assert.match(dws, /update\s+public\.releases/i);
+  assert.match(dws, /version\s*=\s*'1\.0-pre_beta'/i);
+  assert.match(dws, /98ff7e68-6f6e-4915-9bea-4e59bd109248/);
+  assert.match(dws, /c795802244cd5f31128d5605dcd1a6eb3c53c9221ad61c0a1850d185a0dfe765/);
+  assert.match(dws, /where\s+sha256\s*=\s*'c795802244cd5f31128d5605dcd1a6eb3c53c9221ad61c0a1850d185a0dfe765'/i);
+});
+
 test('sourceforge rows retain immutable provider path uniqueness', () => {
   const sourceforge = readSourceForgeMigration();
   assert.doesNotMatch(sourceforge, /drop\s+constraint\s+(if\s+exists\s+)?releases_file_path_key/i);

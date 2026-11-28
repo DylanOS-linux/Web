@@ -1,6 +1,17 @@
 /* Configuración pública del catálogo. Las credenciales de Supabase admin,
    SourceForge/SSH y cualquier secreto permanecen fuera de esta respuesta. */
 const { sourceForgeConfigFromEnv } = require('../lib/releases/sourceforge');
+const { DEFAULT_BASE: DWS_DEFAULT_BASE } = require('../lib/releases/dws');
+
+function dwsDownloadBase(env) {
+  const base = String(env.DWS_PUBLIC_BASE || DWS_DEFAULT_BASE).replace(/\/+$/, '');
+  try {
+    const url = new URL(base);
+    return url.protocol === 'https:' ? base : DWS_DEFAULT_BASE;
+  } catch (_) {
+    return DWS_DEFAULT_BASE;
+  }
+}
 
 function publicConfig(env = process.env) {
   const supabaseUrl = env.SUPABASE_URL || '';
@@ -21,6 +32,7 @@ function publicConfig(env = process.env) {
     sourceforge_project: sourceforge ? sourceforge.project : null,
     sourceforge_download_base: sourceforge ? sourceforge.downloadBase : null,
     sourceforge_file_manager_url: sourceforge ? sourceforge.fileManagerBase : null,
+    dws_download_base: dwsDownloadBase(env),
     r2_public_base: env.R2_PUBLIC_BASE ? String(env.R2_PUBLIC_BASE).replace(/\/+$/, '') : null
   };
 }

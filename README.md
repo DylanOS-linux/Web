@@ -11,7 +11,7 @@ Incluye el catálogo de descargas de DylanOS Crimson, información del proyecto,
 ## Características
 
 - Catálogo público de versiones e imágenes de DylanOS.
-- Descargas alojadas en SourceForge.
+- Descargas alojadas en DWS (DylanOS Web Services), con lectura compatible de versiones antiguas en SourceForge.
 - Panel de administración para gestionar publicaciones.
 - CLI local para publicar, retirar y consultar versiones.
 - Blog oficial con artículos, filtros por categoría y RSS.
@@ -25,7 +25,7 @@ Incluye el catálogo de descargas de DylanOS Crimson, información del proyecto,
 - HTML5, CSS3 y JavaScript
 - Node.js 20+
 - Supabase y PL/pgSQL
-- SourceForge FRS
+- DWS (DylanOS Web Services) y SourceForge FRS
 - Vercel
 - Playwright Core
 
@@ -71,6 +71,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 SOURCEFORGE_PROJECT=
 SOURCEFORGE_USERNAME=
 SOURCEFORGE_SSH_HOST=frs.sourceforge.net
+DWS_PUBLIC_BASE=https://dws-storage.dylanneymarmontalvo2014.workers.dev
 ```
 
 La clave `SUPABASE_SERVICE_ROLE_KEY` y cualquier credencial SSH deben mantenerse privadas y nunca deben exponerse al navegador.

@@ -267,7 +267,8 @@
       config = cfg;
       fetchReleases().then(function (releases) {
         loadFailed = false;
-        renderCatalogue(Array.isArray(releases) ? releases : []);
+        var rows = (Array.isArray(releases) ? releases : []).map(DylanReleaseCatalogue.normalizeRelease);
+        renderCatalogue(rows);
         setStatus('', null, false);
         bindShaCopy(grid);
       }).catch(function (err) {

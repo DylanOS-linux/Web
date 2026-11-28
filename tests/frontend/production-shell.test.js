@@ -16,6 +16,7 @@ test('public releases stay inside the production DylanOS shell', () => {
   assert.match(index, /id="descargas"/);
   assert.match(index, /styles\/releases\.css/);
   assert.match(index, /scripts\/dylanos-downloads\.js/);
+  assert.ok(index.indexOf('lib/releases/dws.js') < index.indexOf('lib/releases/catalogue.js'));
 });
 
 test('catalogue mounts after the official React bundle hydrates the page', () => {
