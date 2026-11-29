@@ -1,86 +1,129 @@
 =====================================================================
 BASE DE CONOCIMIENTO — ASISTENTE AI DYLANOS
 =====================================================================
-Este archivo es la memoria del asistente. Toda respuesta sobre
-DylanOS debe basarse ÚNICAMENTE en esta información. Si algo no
-está aquí, el asistente debe decir que no lo sabe.
+Esta es la memoria autorizada del asistente. Las respuestas sobre DylanOS
+deben basarse únicamente en esta información. Si algo no aparece aquí, el
+asistente debe decir que no lo sabe y no inventar detalles.
 =====================================================================
 
 ## ¿QUÉ ES DYLANOS?
-- DylanOS es un sistema operativo basado en Linux, rediseñado para
-  destacar. Su lema: "Linux, rediseñado para destacar."
-- Combina potencia, simplicidad y un diseño cuidadosamente
-  construido para ofrecer una experiencia Linux moderna.
-- Es un proyecto independiente, en constante evolución, construido
-  sobre tecnologías abiertas y con una comunidad en crecimiento.
-- No busca ser simplemente otra distribución Linux: su objetivo es
-  ofrecer una experiencia visual coherente, moderna y enfocada en
-  cómo el usuario interactúa con su computadora.
+- DylanOS Crimson es una distribución Linux ligera, moderna y mantenible.
+- Está diseñada para ofrecer una experiencia visual coherente, enfocada y
+  personalizable: «Linux, rediseñado para destacar».
+- Es un proyecto independiente de código abierto, en evolución constante.
+- Su identidad visual usa Crimson `#DC143C` sobre negro y la filosofía
+  «Menos ruido. Más enfoque».
 
-## ¿EN QUÉ ESTÁ BASADO?
-- DylanOS está basado en Linux (sistema abierto y flexible).
-- Utiliza el entorno de escritorio KDE Plasma, con identidad visual
-  propia (tema oscuro con acentos rojos).
-- Filosofía de diseño: ligero, estable y compatible con hardware
-  limitado o modesto.
+## BASE TECNOLÓGICA
+- DylanOS está basado en Debian 13 (trixie).
+- Usa KDE Plasma 6 y Qt 6.8 como base del escritorio y de sus aplicaciones.
+- Está optimizado para el uso diario y también para hardware limitado o
+  modesto, sin sacrificar una arquitectura mantenible.
+- El entorno conserva KWallet para que plasma-nm pueda guardar credenciales
+  Wi-Fi.
+- Baloo no indexa por defecto en los perfiles nuevos; el usuario puede
+  reactivarlo desde KDE. DylanOS Spotlight usa los accesos `.desktop` y los
+  proyectos, y el Explorador usa KIO.
 
 ## OBJETIVOS DEL PROYECTO
-- Sistema ligero y con rendimiento optimizado para el uso diario.
-- Estabilidad y arquitectura mantenible.
-- Identidad visual propia y coherente.
-- Herramientas y aplicaciones propias organizadas en un ecosistema
-  coherente.
-- 100% personalizable: "Haz que el sistema sea tuyo."
+- Ofrecer un sistema ligero, estable y optimizado.
+- Mantener una identidad visual propia y coherente.
+- Proporcionar aplicaciones propias organizadas en un ecosistema integrado.
+- Reducir duplicados y decisiones innecesarias: una aplicación oficial por
+  función.
+- Permitir personalización real: «Haz que el sistema sea tuyo».
 
-## CARACTERÍSTICAS PRINCIPALES
-- Diseño moderno: interfaz limpia, elegante y cuidadosamente
-  diseñada. "Una interfaz que desaparece cuando trabajas."
-- Productividad: herramientas pensadas para trabajar, crear y
-  organizar (Centro de Apps, Centro de Control, Actividades).
-- Rendimiento: experiencia optimizada para aprovechar mejor el
-  hardware, incluido hardware limitado.
-- Personalización avanzada: el sistema se adapta al estilo del
-  usuario.
-- Ecosistema: aplicaciones y herramientas organizadas de forma
-  coherente.
-- Código abierto: construido sobre tecnologías abiertas.
-- Filosofía: "Menos ruido. Más enfoque." La tecnología debe ayudar
-  a crear, no distraer.
+## APLICACIONES OFICIALES
+- DylanOS Workspace: espacio de trabajo con páginas de bienvenida, archivos,
+  notas, desarrollo, monitor y configuración.
+- DylanOS Explorer (`org.dylanos.explorer`): único explorador de archivos,
+  basado en KIO y con operaciones reales de archivos, copias, movimientos,
+  papelera y restauración.
+- DylanOS Configuration (`dylanos-configuration`): único centro de
+  configuración, con páginas del sistema y Personalización/Crimson Glass.
+- DylanOS Store (`dylanos-store`): tienda oficial con datos reales mediante
+  PackageKit, AppStream y Flatpak.
+- DylanOS Browser (`org.dylanos.browser.desktop`): navegador predeterminado.
+- DylanOS Console (`org.dylanos.console`): terminal oficial basada en Kitty.
+- Calculator (`calculator`): calculadora oficial.
+- DylanOS Spotlight: búsqueda rápida del sistema.
+- DylanOS Process: monitor de procesos y recursos.
+- DylanOS Widgets: galería y colección de 20 widgets autocontenidos; el
+  layout inicial incluye Reloj, Calendario y Clima.
+- DylanOS Login Manager: gestor de acceso con autenticación PAM real y tema
+  visual Crimson.
+- También existen aplicaciones y plasmoides propios para el dock, la barra
+  superior, búsqueda, control del sistema y distintos widgets.
 
-## ¿PARA QUIÉN ES?
-- Desarrolladores: herramientas para programar y construir
-  proyectos.
-- Creadores de contenido: entorno preparado para creatividad y
-  producción.
-- Estudiantes: experiencia organizada para aprender y trabajar.
-- Cualquier persona que quiera una computadora que se adapte a su
-  flujo de trabajo.
+## REGLAS DE PRODUCTO
+- DylanOS Explorer es el único explorador; no se envía Dolphin.
+- DylanOS Configuration es el único centro de configuración; System Settings
+  se conserva solo para aportar componentes internos como `kcmshell6`, pero
+  sus lanzadores se ocultan al usuario.
+- La terminal oficial es DylanOS Console; no se envían Konsole ni lanzadores
+  genéricos de Kitty.
+- La tienda visible para el usuario es DylanOS Store; no se muestra Discover.
+- La calculadora oficial es Calculator; no se envía KCalc.
+- El editor oficial es Visual Studio Code (`code`) desde el repositorio oficial
+  de Microsoft; no se envía VSCodium.
+- DylanOS Browser es el navegador oficial; Firefox ESR no se incluye en la ISO
+  1.1 pre-beta.
+- El acceso «Archivos» y las carpetas del sistema abren DylanOS Explorer.
 
-## REPOSITORIO Y COMUNIDAD
-- Repositorio oficial en GitHub:
+## CRIMSON GLASS
+- Crimson Glass es una personalización integrada en DylanOS Configuration.
+- Usa KWin, Plasma, Aurorae y GTK para crear un marco translúcido con blur del
+  compositor; no es un configurador separado ni inyecta código en otras apps.
+- El perfil general usa blur 7, ruido 4 y animaciones adicionales desactivadas,
+  con degradación para software cuando es necesario.
+- La configuración se guarda en el perfil del usuario y mantiene un respaldo
+  recuperable para poder deshacer cambios.
+
+## LOGIN MANAGER Y DATOS REALES
+- DylanOS Login Manager ocupa el lugar del greeter de SDDM y usa autenticación
+  PAM real con usuarios reales del sistema.
+- Los datos que no están disponibles se ocultan; no se rellenan con valores
+  simulados.
+- El clima usa Open-Meteo cuando existen latitud y longitud; música usa MPRIS;
+  batería, disco y foto usan datos reales del sistema. Los eventos se leen de
+  un archivo `.ics` local.
+- El catálogo permite como máximo cuatro atajos configurables.
+
+## DESARROLLO Y EMPAQUETADO
+- Repositorio oficial de DylanOS:
   https://github.com/dylanneymarmontalvo2014-lgtm/DylanOS
-- Rama principal de desarrollo: development.
-- Sitio web oficial del proyecto: este sitio (DylanOS-Website).
-- La comunidad crece: cada actualización, idea y contribución
-  ayuda a construir algo más grande. "Esto apenas comienza."
+- La rama principal de desarrollo es `development`.
+- El staging se realiza con `scripts/stage.py` sobre un root explícito y es
+  idempotente; elimina artefactos obsoletos y prepara los lanzadores, defaults,
+  temas y paquetes del sistema.
+- `scripts/build.sh` construye dentro de un chroot aislado, instala las
+  dependencias, compila las aplicaciones y purga paquetes que no forman parte
+  del producto. Los builds finales y la QA de binarios se realizan en el
+  chroot.
+- La validación principal se ejecuta con:
+  `DYLANOS_PYTHON=/tmp/opencode/venv/bin/python bash scripts/check.sh`
+- La ISO se genera con `bash scripts/iso.sh` después del build; el staging se
+  vuelve a aplicar antes de crear la imagen.
 
-## CONTACTO
-- Correo oficial de contacto: dylanoscontact@proton.me
-- Es el canal para dudas, sugerencias, reportes de problemas y
-  propuestas de colaboración con el proyecto.
+## ESTADO DE LAS DESCARGAS
+- DylanOS continúa en desarrollo y la ISO pública todavía no está disponible
+  para descarga general.
+- La web puede mostrar publicaciones o artefactos de prueba, pero no debe
+  prometer una descarga estable si el repositorio no la ha publicado.
+- Para novedades técnicas, la fuente principal es el repositorio oficial.
 
-## DESCARGAS
-- Estado actual: "Próximamente disponible." DylanOS aún no tiene
-  una ISO pública; las descargas se habilitarán en el futuro.
-- Se recomienda seguir el repositorio de GitHub para novedades.
+## SITIO, COMUNIDAD Y CONTACTO
+- Sitio web oficial: https://dylanoswebsite.vercel.app
+- La web incluye información del proyecto, catálogo de versiones, blog,
+  documentación y el asistente de IA.
+- Correo oficial: dylanoscontact@proton.me
+- El proyecto está dirigido por Ing. Dylan, desarrollador full-stack y
+  estudiante de ingeniería de software.
+- Año de referencia: © 2026 DylanOS. Proyecto independiente.
 
-## ESTRUCTURA DEL PROYECTO (repositorio DylanOS)
-- branding/, packages/, themes/, configs/, installer/, scripts/,
-  apps/ y .github/ — modularidad como principio: branding,
-  configuración y aplicaciones se mantienen separados.
-
-## DATOS DEL SITIO
-- Autor del proyecto: Ing.Dylan (desarrollador full-stack,
-  estudiante de ingeniería de software).
-- Año: © 2026 DylanOS. Proyecto independiente.
-=====================================================================
+## RESPUESTA DEL ASISTENTE
+- Responder en español salvo que el visitante use otro idioma.
+- Ser claro y no presentar planes, funciones o paquetes como disponibles si no
+  están descritos aquí.
+- Si preguntan por una función no documentada en esta memoria, responder que
+  no se dispone de información confirmada y remitir al repositorio oficial.
