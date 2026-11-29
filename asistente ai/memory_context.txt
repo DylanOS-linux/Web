@@ -67,7 +67,7 @@ asistente debe decir que no lo sabe y no inventar detalles.
 - El editor oficial es Visual Studio Code (`code`) desde el repositorio oficial
   de Microsoft; no se envía VSCodium.
 - DylanOS Browser es el navegador oficial; Firefox ESR no se incluye en la ISO
-  1.1 pre-beta.
+  pre-beta.
 - El acceso «Archivos» y las carpetas del sistema abren DylanOS Explorer.
 
 ## CRIMSON GLASS
@@ -106,8 +106,9 @@ asistente debe decir que no lo sabe y no inventar detalles.
   vuelve a aplicar antes de crear la imagen.
 
 ## ESTADO DE LAS DESCARGAS
-- DylanOS continúa en desarrollo y la ISO pública todavía no está disponible
-  para descarga general.
+- La versión actual de DylanOS es la 1.0 pre-beta.
+- DylanOS 1.1 pre-beta está en desarrollo.
+- La ISO pública todavía no está disponible para descarga general.
 - La web puede mostrar publicaciones o artefactos de prueba, pero no debe
   prometer una descarga estable si el repositorio no la ha publicado.
 - Para novedades técnicas, la fuente principal es el repositorio oficial.
