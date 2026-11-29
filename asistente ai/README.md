@@ -49,12 +49,26 @@ Navegador                    server.js                    API de IA
    | ------------- | ------------------------------------ | ------------------------------------ |
    | `AI_BASE_URL` | URL base de la API (sin `/` final)   | `https://integrate.api.nvidia.com/v1` |
    | `AI_API_KEY`  | Tu clave secreta                     | `nvapi-...`                          |
-   | `AI_MODEL`    | Modelo a usar                        | `meta/llama-3.3-70b-instruct`        |
+   | `AI_MODEL`    | Modelo a usar                        | `z-ai/glm-5.3-flash`                 |
 
 3. Reinicia el servidor:
    ```bash
    node server.js
    ```
+
+> **Aviso sobre modelos**: NVIDIA retira modelos con frecuencia. Cuando
+> un modelo llega a su fin de vida, la API responde `410 Gone` y el
+> asistente deja de contestar. Si el modelo principal falla con
+> `404`/`410`, `server.js` reintenta automáticamente con
+> `ASSISTANT_FALLBACK_MODELS`. Para cambiar el modelo sin tocar código,
+> define `AI_MODEL` en el `.env` (local) o en las variables de entorno
+> de Vercel (producción) y vuelve a desplegar.
+
+### Despliegue en Vercel
+
+El archivo `asistente ai/.env` **no** se despliega (está en
+`.gitignore`). En producción configura `AI_API_KEY`, `AI_BASE_URL` y
+`AI_MODEL` en *Project Settings → Environment Variables*.
 
 ## Uso del widget
 
@@ -81,7 +95,7 @@ Respuesta: `{ "reply": "..." }`
 | 405    | Método distinto de POST                              |
 | 429    | Límite de 15 peticiones/minuto por IP superado       |
 | 503    | Falta configurar `AI_API_KEY` o la base de conocimiento |
-| 502/504 | La API de IA falló o tardó demasiado (30 s timeout) |
+| 502/504 | La API de IA falló o tardó demasiado (25 s timeout) |
 
 ## Seguridad
 

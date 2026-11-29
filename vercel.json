@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/**/*.js": {
-      "includeFiles": "asistente ai/**"
+      "includeFiles": "asistente ai/**",
+      "maxDuration": 30
     }
   },
   "redirects": [

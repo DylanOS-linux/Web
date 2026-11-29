@@ -13,7 +13,14 @@ const ASSISTANT_DIR = path.join(__dirname, 'asistente ai');
 const ASSISTANT_MAX_MESSAGES = 20;
 const ASSISTANT_MAX_CONTENT = 2000;
 const ASSISTANT_RATE_LIMIT = 15;          // peticiones por minuto por IP
-const ASSISTANT_TIMEOUT = 60 * 1000;
+const ASSISTANT_TIMEOUT = 25 * 1000;      // < maxDuration de la función en Vercel
+const ASSISTANT_DEFAULT_MODEL = 'z-ai/glm-5.3-flash';
+// NVIDIA retira modelos con frecuencia (responden 410 Gone). Si el modelo
+// principal ya no existe, se reintenta con estos antes de fallar.
+const ASSISTANT_FALLBACK_MODELS = [
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
+  'moonshotai/kimi-k3.1-pro'
+];
 const assistantRateMap = new Map();       // ip -> [timestamps]
 
 function loadEnvFile(filePath) {
@@ -52,9 +59,11 @@ function readAssistantFile(name) {
   }
 }
 
+const assistantPromptFile = readAssistantFile('system_prompt.md');
+const assistantMemoryFile = readAssistantFile('memory_context.txt');
 const assistantSystemPrompt = [
-  readAssistantFile('system_prompt.md'),
-  'BASE DE CONOCIMIENTO:\n' + readAssistantFile('memory_context.txt')
+  assistantPromptFile,
+  'BASE DE CONOCIMIENTO:\n' + assistantMemoryFile
 ].join('\n\n');
 
 function assistantRateLimited(ip) {
@@ -89,24 +98,10 @@ function validateAssistantMessages(messages) {
   return sanitized;
 }
 
-function askAssistant(messages) {
-  const apiKey = process.env.AI_API_KEY;
-  const baseUrl = (process.env.AI_BASE_URL || 'https://integrate.api.nvidia.com/v1').replace(/\/+$/, '');
-  const model = process.env.AI_MODEL || 'meta/llama-3.2-11b-vision-instruct';
-
-  if (!apiKey || apiKey === 'PEGAR_TU_API_KEY_AQUI') {
-    return Promise.reject(Object.assign(
-      new Error('El asistente no tiene configurada su API key.'),
-      { statusCode: 503 }
-    ));
-  }
-  if (!assistantSystemPrompt) {
-    return Promise.reject(Object.assign(
-      new Error('Falta la configuración del asistente (prompt/memoria).'),
-      { statusCode: 503 }
-    ));
-  }
-
+// Una sola llamada al proveedor compatible con OpenAI. El error conserva el
+// estado HTTP original del proveedor (upstreamStatus) para poder distinguir
+// un modelo retirado (404/410) de una caída real del servicio.
+function requestCompletion({ model, messages, apiKey, baseUrl }) {
   const endpoint = new URL(`${baseUrl}/chat/completions`);
   const transport = endpoint.protocol === 'http:' ? http : https;
   const payload = JSON.stringify({
@@ -121,7 +116,7 @@ function askAssistant(messages) {
     const request = transport.request({
       hostname: endpoint.hostname,
       port: endpoint.port || (endpoint.protocol === 'http:' ? 80 : 443),
-      path: endpoint.pathname,
+      path: endpoint.pathname + endpoint.search,
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -136,9 +131,13 @@ function askAssistant(messages) {
       response.on('data', chunk => { body += chunk; });
       response.on('end', () => {
         if (response.statusCode < 200 || response.statusCode >= 300) {
+          // El detalle del proveedor se registra en el log (nunca se envía al
+          // navegador) para poder diagnosticar sin adivinar.
+          const detail = body.replace(/\s+/g, ' ').slice(0, 300);
+          console.error(`IA (${model}) respondió ${response.statusCode}: ${detail}`);
           reject(Object.assign(
             new Error(`La API de IA respondió ${response.statusCode}`),
-            { statusCode: 502 }
+            { statusCode: 502, upstreamStatus: response.statusCode }
           ));
           return;
         }
@@ -151,6 +150,7 @@ function askAssistant(messages) {
           if (!reply) throw new Error('Respuesta de IA vacía');
           resolve(reply.trim());
         } catch (error) {
+          console.error(`IA (${model}) devolvió una respuesta ilegible:`, body.slice(0, 300));
           reject(Object.assign(error, { statusCode: 502 }));
         }
       });
@@ -164,6 +164,42 @@ function askAssistant(messages) {
     request.write(payload);
     request.end();
   });
+}
+
+async function askAssistant(messages) {
+  const apiKey = process.env.AI_API_KEY;
+  const baseUrl = (process.env.AI_BASE_URL || 'https://integrate.api.nvidia.com/v1').replace(/\/+$/, '');
+  const primaryModel = process.env.AI_MODEL || ASSISTANT_DEFAULT_MODEL;
+
+  if (!apiKey || apiKey === 'PEGAR_TU_API_KEY_AQUI') {
+    throw Object.assign(
+      new Error('El asistente no tiene configurada su API key.'),
+      { statusCode: 503 }
+    );
+  }
+  if (!assistantPromptFile || !assistantMemoryFile) {
+    throw Object.assign(
+      new Error('Falta la configuración del asistente (prompt/memoria).'),
+      { statusCode: 503 }
+    );
+  }
+
+  // Solo se reintenta con otro modelo si el proveedor dice que el modelo ya no
+  // existe (404/410). Cualquier otro fallo se propaga tal cual.
+  const models = [primaryModel, ...ASSISTANT_FALLBACK_MODELS]
+    .filter((model, index, list) => model && list.indexOf(model) === index);
+
+  let lastError;
+  for (const model of models) {
+    try {
+      return await requestCompletion({ model, messages, apiKey, baseUrl });
+    } catch (error) {
+      lastError = error;
+      if (error.upstreamStatus !== 404 && error.upstreamStatus !== 410) throw error;
+      console.warn(`El modelo ${model} ya no está disponible; probando el siguiente.`);
+    }
+  }
+  throw lastError;
 }
 
 function readJsonBody(req) {
@@ -391,4 +427,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { handleRequest };
+module.exports = { handleRequest, askAssistant };
