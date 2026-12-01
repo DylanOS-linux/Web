@@ -60,15 +60,7 @@ test('manifest and stylesheet exist and are served with correct MIME types', asy
   assert.match(stylesheet.headers['Content-Type'], /text\/css/);
 
   const page = await dispatch('/');
-  assert.match(page.body, /<img[^>]+src="\.\/images\/84654fb6f_Screenshot_6\.webp"/);
+  assert.match(page.body, /<source srcset="\.\/images\/84654fb6f_Screenshot_6\.webp" type="image\/webp">/);
   assert.equal((await dispatch('/images/84654fb6f_Screenshot_6.webp')).statusCode, 200);
   assert.equal((await dispatch('/images/84654fb6f_Screenshot_6.png')).statusCode, 200);
-});
-
-test('every local response includes clickjacking and referrer protections', async () => {
-  for (const pathname of ['/', '/manifest.json', '/missing-page']) {
-    const response = await dispatch(pathname);
-    assert.equal(response.headers['X-Frame-Options'], 'SAMEORIGIN');
-    assert.equal(response.headers['Referrer-Policy'], 'strict-origin-when-cross-origin');
-  }
 });

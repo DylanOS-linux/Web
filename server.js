@@ -7,10 +7,6 @@ const { publicConfig } = require('./api/public-config');
 const { getGithubStats } = require('./lib/github-stats');
 
 const PORT = process.env.PORT || 5502;
-const SECURITY_HEADERS = {
-  'X-Frame-Options': 'SAMEORIGIN',
-  'Referrer-Policy': 'strict-origin-when-cross-origin'
-};
 
 /* ========================= Asistente Ai DylanOS ========================= */
 const ASSISTANT_DIR = path.join(__dirname, 'asistente ai');
@@ -297,12 +293,6 @@ function resolvePageAlias(pathname) {
 }
 
 function handleRequest(req, res) {
-  const writeHead = res.writeHead.bind(res);
-  res.writeHead = (statusCode, headers = {}) => writeHead(statusCode, {
-    ...SECURITY_HEADERS,
-    ...headers
-  });
-
   let pathname;
   try {
     pathname = decodeURIComponent((req.url || '/').split('?')[0]);
