@@ -17,6 +17,21 @@ function attributes(tag) {
   ]));
 }
 
+function readingEase(markup) {
+  const text = Array.from(markup.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi), match => match[1])
+    .map(paragraph => paragraph.replace(/<[^>]+>/g, ' ').replace(/&[^;]+;/g, ' '))
+    .join(' ');
+  const words = text.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || [];
+  const sentences = text.split(/[.!?]+/).filter(sentence => sentence.trim());
+  const syllables = words.reduce((total, word) => {
+    const normalized = word.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
+    const groups = normalized.match(/[aeiouy]+/g) || [];
+    const silentE = normalized.endsWith('e') && groups.length > 1 ? 1 : 0;
+    return total + Math.max(1, groups.length - silentE);
+  }, 0);
+  return 206.835 - (1.015 * words.length / sentences.length) - (84.6 * syllables / words.length);
+}
+
 test('homepage ships complete social metadata', () => {
   const expected = {
     'og:type': 'website',
@@ -61,6 +76,19 @@ test('hero image is a preloaded high-priority WebP in static and hydrated output
   assert.match(html, /<img[^>]+src="\.\/images\/84654fb6f_Screenshot_6\.webp"[^>]+fetchpriority="high"[^>]+width="1024"[^>]+height="682"/);
   assert.ok(bundle.includes(`src:DM,alt:"Inicio de sesión de DylanOS",width:1024,height:682,fetchPriority:"high"`));
   assert.ok(bundle.includes(`const DM="${heroPath}"`));
+});
+
+test('public homepage is never replaced by the private app loading gate', () => {
+  const publicRouter = bundle.slice(bundle.indexOf('const YM='), bundle.indexOf(';function JM()'));
+  const startup = bundle.slice(bundle.indexOf('function JM()'));
+  assert.ok(publicRouter.length > 0);
+  assert.doesNotMatch(publicRouter, /isLoadingAuth|isLoadingPublicSettings|animate-spin|navigateToLogin/);
+  assert.match(publicRouter, /path:"\/",element:E\.jsx\(XM/);
+  assert.doesNotMatch(startup, /E\.jsx\(HO,\{children:/);
+});
+
+test('homepage paragraphs use short, plain sentences', () => {
+  assert.ok(readingEase(html) >= 60, `reading ease was ${readingEase(html).toFixed(1)}`);
 });
 
 test('Vercel applies the audit security headers to every route', () => {
