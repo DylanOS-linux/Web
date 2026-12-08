@@ -153,7 +153,7 @@ Después del despliegue, `server.js` sirve la web y las rutas bajo `api/` funcio
 
 ## Sitio en producción
 
-https://dylanoswebsite.vercel.app
+https://dylanoswebsite.dpdns.org
 
 ## Contribuir
 
